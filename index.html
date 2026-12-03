@@ -540,4 +540,24 @@ h("div",{class:"qc"},...L.map(card),L.length?null:h("div",{class:"note"},"O quad
 nowStrip();
 })();
 </script>
+<style>
+/* quadro "Jogando agora" na lateral direita, ao lado do banner e dos cartões */
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;column-gap:14px;align-items:start}
+.wrap>*{grid-column:1/-1;min-width:0}
+.wrap>.hero{grid-column:1;grid-row:1}.wrap>.cfg{grid-column:1;grid-row:2}.wrap>#kpis{grid-column:1;grid-row:3}
+.wrap>#now{grid-column:2;grid-row:1/span 3;align-self:stretch;position:relative;overflow:hidden!important;margin:0 0 14px!important;display:block!important}
+.wrap>#now:empty{display:none!important}
+.wrap:has(#now:empty){grid-template-columns:minmax(0,1fr)}
+.wrap:has(#now:empty)>.hero,.wrap:has(#now:empty)>.cfg,.wrap:has(#now:empty)>#kpis{grid-column:1}
+#now .qd{position:absolute;inset:0;display:flex;flex-direction:column;padding:10px 12px}
+#now .qh{flex:none;margin-bottom:8px}
+#now .qc{flex:1;min-height:0;flex-direction:column;overflow:auto;gap:10px}
+#now .qk{width:auto;flex:none;gap:10px}
+#now .qimg{width:84px}
+#now .qb>b{font-size:15px}
+#now .qh{font-size:11px;letter-spacing:1px;gap:6px}#now .qh .btn{padding:5px 8px;font-size:12px;white-space:nowrap}
+#now .qk{padding:8px}#now .qimg{width:62px}#now .qb{gap:3px}#now .qb .fr{font-size:11.5px}
+#now .qhr input{width:58px;padding:2px 4px}#now .qb .row{gap:6px;margin-top:auto}#now .qb .btn{padding:5px 10px}
+@media (max-width:1050px){.wrap{display:block}.wrap>#now{overflow:visible!important}#now .qd{position:static}#now .qc{flex-direction:row}#now .qk{width:min(430px,92%)}}
+</style>
 </body></html>
