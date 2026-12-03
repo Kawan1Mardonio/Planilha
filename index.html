@@ -482,4 +482,28 @@ window.__ext={retro,roleta,conquistas,conqCheck};
 })();
 </script>
 
+<script>
+(function(){
+const NP=g=>g.status=="Quero jogar"||g.status=="Na biblioteca",sem=new Set(),pend=new Set();
+const fh=v=>(Math.round(v*10)/10).toString().replace(".",",");
+async function buscaTempo(g){let t=null;
+if(srv){try{const o=await(await fetch("/api/hltb?nome="+encodeURIComponent(g.name))).json();if(o.found)t={main:o.main,extra:o.extra,full:o.full,src:"HowLongToBeat",nome:o.name}}catch(e){}}
+if(!t){try{if(!g.rid){const o=await rawg("/games",{search:g.name,page_size:1});if(o.results&&o.results[0])g.rid=o.results[0].id}if(g.rid){const d=await rawg("/games/"+g.rid,{});if(d.playtime>0)t={avg:d.playtime,src:"RAWG"}}}catch(e){}}
+if(t){g.hltb=t;save()}else sem.add(g.id)}
+function blocoTempo(g,carregando){const t=g.hltb,c=(l,v)=>h("div",{},h("small",{},l),h("b",{},v>0?fh(v)+" h":"—"));let corpo;
+if(t&&t.main!==undefined)corpo=[h("div",{class:"mst"},c("História principal",t.main),c("Principal + extras",t.extra),c("Completista (100%)",t.full)),h("div",{class:"note"},"Fonte: HowLongToBeat (tempo médio de quem terminou)"+(t.nome&&norm(t.nome)!==norm(g.name)?" — de “"+t.nome+"”, confira se é o jogo certo":"")+".")];
+else if(t&&t.avg)corpo=[h("div",{class:"mst"},c("Tempo médio",t.avg)),h("div",{class:"note"},"Fonte: RAWG (média dos jogadores). Pra ver história, extras e 100%, abra pelo servidor.pyw.")];
+else corpo=[h("div",{class:"note"},carregando?"Buscando o tempo de jogo…":"Não achei dados de tempo para este jogo.")];
+return h("div",{class:"tempo"},h("div",{class:"lab"},"⏱ Quanto tempo leva pra zerar"),...corpo)}
+const _p=pintaInfo;
+pintaInfo=function(g,box,st){_p(g,box,st);if(!NP(g))return;
+const lab=[...box.querySelectorAll(".lab")].find(x=>/Resumo/.test(x.textContent));if(!lab)return;
+const oculto=[];for(let e=lab;e&&!e.classList.contains("row");e=e.nextElementSibling){e.style.display="none";oculto.push(e)}
+const carregando=!RO&&!g.hltb&&!sem.has(g.id);
+const el=blocoTempo(g,carregando);
+el.append(h("button",{class:"btn g",style:"margin-top:8px",onclick:e=>{const v=oculto[0].style.display==="none";oculto.forEach(x=>x.style.display=v?"":"none");e.target.textContent=v?"⏱ Ver tempo de jogo":"📖 Ver resumo"}},"📖 Ver resumo"));
+lab.before(el);
+if(carregando&&!pend.has(g.id)){pend.add(g.id);buscaTempo(g).finally(()=>{pend.delete(g.id);if(box.isConnected)pintaInfo(g,box,st)})}};
+})();
+</script>
 </body></html>
