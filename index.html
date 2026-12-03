@@ -505,59 +505,54 @@ if(carregando&&!pend.has(g.id)){pend.add(g.id);buscaTempo(g).finally(()=>{pend.d
 })();
 </script>
 <style>
-#now{display:block!important;overflow:visible!important}
-.qd{background:linear-gradient(135deg,color-mix(in srgb,var(--p1) 22%,var(--bg2)),var(--bg2));border:1px solid var(--p1);padding:12px 14px;box-shadow:0 0 30px var(--glow)}
-.qh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:12px;font-weight:700;letter-spacing:1.5px;color:var(--p3)}
-.qc{display:flex;gap:14px;overflow:auto;padding-bottom:4px}
-.qk{flex:none;width:min(430px,92%);display:flex;gap:12px;background:var(--bg2);border:1px solid var(--line);padding:10px;animation:fade .4s both}
-.qimg{width:108px;aspect-ratio:3/4;flex:none;cursor:pointer;overflow:hidden;border:1px solid var(--p2);background:var(--pm);display:grid;place-items:center;text-align:center;font-size:12px}.qimg img{width:100%;height:100%;object-fit:cover}
-.qb{min-width:0;flex:1;display:flex;flex-direction:column;gap:5px}.qb>b{cursor:pointer;font-size:16px}
-.qhr input{width:72px;background:#0006;border:1px solid var(--line);padding:3px 5px;text-align:center}
-.qbar{height:6px;background:var(--bg)}.qbar i{display:block;height:100%;background:linear-gradient(90deg,var(--p1),var(--acc))}
-.pk{display:flex;gap:10px;align-items:center;background:var(--bg2);border:1px solid var(--line);padding:6px;cursor:pointer;text-align:left;color:#fff;font:inherit}.pk:hover{border-color:var(--p2)}.pk img,.pk .pi{width:42px;height:56px;object-fit:cover;flex:none;background:var(--pm)}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 230px;column-gap:14px;align-items:start}
+.wrap>*{grid-column:1/-1;min-width:0}
+.wrap>.hero{grid-column:1;grid-row:1}.wrap>.cfg{grid-column:1;grid-row:2}.wrap>#kpis{grid-column:1;grid-row:3}.wrap>.bar:has(#q){grid-column:1;grid-row:4}
+.wrap>#now{grid-column:2;grid-row:1/span 4;align-self:stretch;position:relative;margin:0 0 14px!important;display:block!important;overflow:visible!important}
+.wrap>#now:empty{display:none!important}
+.wrap:has(#now:empty){grid-template-columns:minmax(0,1fr)}
+#now .qd{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--bg2);border:1px solid var(--p1);box-shadow:0 0 30px var(--glow);overflow:hidden;padding:0}
+.qcover{position:relative;flex:1;min-height:0;cursor:pointer;background:var(--pm);overflow:hidden}
+.qcover img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s}.qcover:hover img{transform:scale(1.04)}
+.qph{height:100%;display:grid;place-items:center;text-align:center;padding:10px;font-weight:700}
+.qrib{position:absolute;left:0;top:8px;background:var(--p1);color:#fff;font-size:10px;font-weight:800;letter-spacing:1px;padding:3px 8px}
+.qa{position:absolute;right:6px;top:6px;display:flex;flex-direction:column;gap:4px;opacity:0;transition:.2s}.qcover:hover .qa,.qa:focus-within{opacity:1}
+.qa button,.qn button{width:28px;height:28px;background:#000b;border:1px solid var(--p2);color:#fff;cursor:pointer;font-size:14px;padding:0}.qa button:hover,.qn button:hover{background:var(--p1)}
+.qn{position:absolute;left:0;right:0;bottom:6px;display:flex;justify-content:center;align-items:center;gap:8px;font-size:12px}.qn span{background:#000b;padding:3px 8px}
+.qname{flex:none;background:var(--p1);padding:7px 10px;font-weight:800;font-size:14px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.qinfo{flex:none;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line)}
+.qc4{padding:5px 3px 6px;text-align:center;border-right:1px solid var(--line);min-width:0}.qc4:last-child{border-right:0}
+.qc4 small{display:block;font-size:8.5px;letter-spacing:.3px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qc4 b,.qc4 input{font-size:12px;font-weight:800;display:block;width:100%;text-align:center;background:transparent;border:0;color:#fff;padding:2px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.qc4 input{border-bottom:1px dashed var(--line)}
+.qadd{all:unset;box-sizing:border-box;position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:16px;cursor:pointer;border:2px dashed var(--p1);color:#fff;font:inherit}.qadd:hover{background:var(--pl)}.qpl{font-size:42px}
+@media (max-width:1050px){.wrap{display:block}.wrap>#now{height:430px;margin:0 0 14px!important}}
 </style>
 <script>
 (function(){
 const ya=()=>new Date().getFullYear(),fh=v=>(Math.round(v*10)/10).toString().replace(".",",");
-let o3=null,k3=null;
+let qi=0,o3=null,k3=null;
 function fecha3(){if(o3){o3.remove();o3=null}if(k3){document.removeEventListener("keydown",k3);k3=null}}
 function abre3(corpo){fecha3();o3=h("div",{id:"o2",onclick:e=>{if(e.target===o3)fecha3()}},h("div",{class:"o2b"},h("button",{class:"o2x",onclick:fecha3,title:"Fechar (Esc)"},"✕"),corpo));document.body.append(o3);k3=e=>{if(e.key=="Escape")fecha3()};document.addEventListener("keydown",k3)}
 function mudar(g,st,msg){g.status=st;if(st=="Zerado"&&!g.year)g.year=ya();save();stats();table();note(msg)}
 function escolher(){
 const ordem={"Quero jogar":0,"Na biblioteca":1,"Pausado":2,"Abandonado":3},cand=games.filter(g=>!g.dlcOf&&g.status in ordem).sort((a,b)=>ordem[a.status]-ordem[b.status]||a.name.localeCompare(b.name));
 const lista=h("div",{style:"display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;margin-top:10px"}),q=h("input",{class:"in",placeholder:"Filtrar por nome…",style:"width:100%",oninput:()=>pinta()});
-function pinta(){const t=norm(q.value);lista.replaceChildren(...cand.filter(g=>norm(g.name).includes(t)).slice(0,60).map(g=>h("button",{class:"pk",onclick:()=>{fecha3();mudar(g,"Jogando","▶ “"+g.name+"” entrou no quadro.")}},g.cover?h("img",{src:crop(g.cover,84,112),alt:"",onerror:e=>e.target.remove()}):h("div",{class:"pi"}),h("div",{},h("b",{},g.name),h("div",{class:"fr"},g.status)))));if(!lista.children.length)lista.append(h("div",{class:"note"},cand.length?"Nenhum jogo com esse nome.":"Não há jogos na fila. Adicione jogos como “Quero jogar” ou “Na biblioteca”."))}
+function pinta(){const t=norm(q.value);lista.replaceChildren(...cand.filter(g=>norm(g.name).includes(t)).slice(0,60).map(g=>h("button",{class:"pk",onclick:()=>{fecha3();qi=0;mudar(g,"Jogando","▶ “"+g.name+"” entrou no quadro.")}},g.cover?h("img",{src:crop(g.cover,84,112),alt:"",onerror:e=>e.target.remove()}):h("div",{class:"pi"}),h("div",{},h("b",{},g.name),h("div",{class:"fr"},g.status)))));if(!lista.children.length)lista.append(h("div",{class:"note"},cand.length?"Nenhum jogo com esse nome.":"Não há jogos na fila. Adicione jogos como “Quero jogar” ou “Na biblioteca”."))}
 abre3(h("div",{},h("h2",{style:"margin:0 0 8px;text-align:center"},"➕ O que você está jogando?"),q,lista));pinta();q.focus()}
-const card=g=>{const t=g.hltb&&g.hltb.main>0?g.hltb:null,pct=t&&g.hours>0?Math.min(100,Math.round(g.hours/t.main*100)):null;
-return tipBind(h("div",{class:"qk"},h("div",{class:"qimg",onclick:()=>info(g)},g.cover?h("img",{src:crop(g.cover,216,288),alt:"",onerror:e=>e.target.remove()}):g.name),
-h("div",{class:"qb"},h("b",{onclick:()=>info(g)},g.name),h("div",{class:"fr"},[g.franchise,(g.platforms||[]).join(", ")].filter(Boolean).join(" · ")),
-RO?h("div",{},"⏱ "+fh(g.hours||0)+" h jogadas"):h("label",{class:"qhr"},"⏱ ",h("input",{type:"number",min:0,step:"0.5",value:g.hours??"",placeholder:"0",oninput:e=>{g.hours=e.target.value===""?null:+e.target.value;save()},onchange:()=>stats()})," h jogadas"),
-pct!=null?h("div",{},h("div",{class:"qbar"},h("i",{style:"width:"+pct+"%"})),h("div",{class:"fr"},"≈ "+pct+"% da história principal (~"+fh(t.main)+" h)")):null,
-RO?null:h("div",{class:"row",style:"margin-top:auto"},h("button",{class:"btn",onclick:()=>{confete(false);mudar(g,"Zerado","🎉 “"+g.name+"” zerado!")}},"✔ Zerei"),h("button",{class:"btn g",onclick:()=>mudar(g,"Pausado","⏸ “"+g.name+"” pausado.")},"⏸"),h("button",{class:"btn g",title:"Tirar do quadro (volta pra fila)",onclick:()=>mudar(g,"Quero jogar","“"+g.name+"” voltou pra fila.")},"✕")))),g)};
-nowStrip=function(){const E=$("now"),L=games.filter(g=>g.status=="Jogando"&&!g.dlcOf);E.replaceChildren();if(RO&&!L.length)return;
-E.append(h("div",{class:"qd"},h("div",{class:"qh"},h("span",{},"🎮 JOGANDO AGORA"),RO?null:h("button",{class:"btn g",onclick:escolher},"➕ Colocar jogo no quadro")),
-h("div",{class:"qc"},...L.map(card),L.length?null:h("div",{class:"note"},"O quadro está vazio. Clique em “Colocar jogo no quadro” e escolha o que você está jogando agora."))))};
+nowStrip=function(){const E=$("now"),L=games.filter(g=>g.status=="Jogando"&&!g.dlcOf);E.replaceChildren();
+if(!L.length){if(RO)return;E.append(h("div",{class:"qd"},h("button",{class:"qadd",onclick:escolher},h("div",{class:"qpl"},"➕"),h("b",{},"Colocar jogo no quadro"),h("span",{class:"fr"},"O que você está jogando agora?"))));return}
+if(qi>=L.length)qi=0;const g=L[qi],t=g.hltb&&g.hltb.main>0?g.hltb:null,hrs=+g.hours||0,pct=t&&hrs>0?Math.min(100,Math.round(hrs/t.main*100)):null,falta=t&&hrs>0?Math.max(0,t.main-hrs):null;
+const cell=(ic,lab,v)=>h("div",{class:"qc4"},h("small",{},ic+" "+lab),v);
+const horas=RO?h("b",{},fh(hrs)+" h"):h("input",{type:"number",min:0,step:"0.5",value:g.hours??"",placeholder:"0",title:"Horas jogadas",oninput:e=>{g.hours=e.target.value===""?null:+e.target.value;save()},onchange:()=>stats()});
+const nav=L.length>1?h("div",{class:"qn"},h("button",{onclick:e=>{e.stopPropagation();qi=(qi-1+L.length)%L.length;nowStrip()}},"‹"),h("span",{},(qi+1)+" / "+L.length),h("button",{onclick:e=>{e.stopPropagation();qi=(qi+1)%L.length;nowStrip()}},"›")):null;
+const acoes=RO?null:h("div",{class:"qa"},h("button",{title:"Colocar outro jogo no quadro",onclick:e=>{e.stopPropagation();escolher()}},"＋"),h("button",{title:"Zerei!",onclick:e=>{e.stopPropagation();confete(false);mudar(g,"Zerado","🎉 “"+g.name+"” zerado!")}},"✔"),h("button",{title:"Pausar",onclick:e=>{e.stopPropagation();mudar(g,"Pausado","⏸ “"+g.name+"” pausado.")}},"⏸"),h("button",{title:"Tirar do quadro (volta pra fila)",onclick:e=>{e.stopPropagation();mudar(g,"Quero jogar","“"+g.name+"” voltou pra fila.")}},"✕"));
+E.append(h("div",{class:"qd"},
+h("div",{class:"qcover",onclick:e=>{if(!e.target.closest("button,input"))info(g)}},g.cover?h("img",{src:crop(g.cover,440,590),alt:"",onerror:e=>e.target.remove()}):h("div",{class:"qph"},g.name),h("span",{class:"qrib"},"🎮 JOGANDO AGORA"),acoes,nav),
+h("div",{class:"qname",title:g.name,onclick:()=>info(g)},g.name),
+h("div",{class:"qinfo"},cell("⏱","Jogadas",horas),cell("🎯","Prog.",h("b",{},pct!=null?pct+"%":"—")),cell("⏳","Falta",h("b",{},falta!=null?"~"+fh(falta)+" h":"—")),cell("🕹️","Plataf.",h("b",{title:(g.platforms||[]).join(", ")},(g.platforms||[]).join(", ")||"—")))))};
 nowStrip();
 })();
 </script>
-<style>
-/* quadro "Jogando agora" na lateral direita, ao lado do banner e dos cartões */
-.wrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;column-gap:14px;align-items:start}
-.wrap>*{grid-column:1/-1;min-width:0}
-.wrap>.hero{grid-column:1;grid-row:1}.wrap>.cfg{grid-column:1;grid-row:2}.wrap>#kpis{grid-column:1;grid-row:3}
-.wrap>#now{grid-column:2;grid-row:1/span 3;align-self:stretch;position:relative;overflow:hidden!important;margin:0 0 14px!important;display:block!important}
-.wrap>#now:empty{display:none!important}
-.wrap:has(#now:empty){grid-template-columns:minmax(0,1fr)}
-.wrap:has(#now:empty)>.hero,.wrap:has(#now:empty)>.cfg,.wrap:has(#now:empty)>#kpis{grid-column:1}
-#now .qd{position:absolute;inset:0;display:flex;flex-direction:column;padding:10px 12px}
-#now .qh{flex:none;margin-bottom:8px}
-#now .qc{flex:1;min-height:0;flex-direction:column;overflow:auto;gap:10px}
-#now .qk{width:auto;flex:none;gap:10px}
-#now .qimg{width:84px}
-#now .qb>b{font-size:15px}
-#now .qh{font-size:11px;letter-spacing:1px;gap:6px}#now .qh .btn{padding:5px 8px;font-size:12px;white-space:nowrap}
-#now .qk{padding:8px}#now .qimg{width:62px}#now .qb{gap:3px}#now .qb .fr{font-size:11.5px}
-#now .qhr input{width:58px;padding:2px 4px}#now .qb .row{gap:6px;margin-top:auto}#now .qb .btn{padding:5px 10px}
-@media (max-width:1050px){.wrap{display:block}.wrap>#now{overflow:visible!important}#now .qd{position:static}#now .qc{flex-direction:row}#now .qk{width:min(430px,92%)}}
-</style>
+
+
 </body></html>
