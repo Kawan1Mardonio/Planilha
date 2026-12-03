@@ -488,22 +488,56 @@ const NP=g=>g.status=="Quero jogar"||g.status=="Na biblioteca",sem=new Set(),pen
 const fh=v=>(Math.round(v*10)/10).toString().replace(".",",");
 async function buscaTempo(g){let t=null;
 if(srv){try{const o=await(await fetch("/api/hltb?nome="+encodeURIComponent(g.name))).json();if(o.found)t={main:o.main,extra:o.extra,full:o.full,src:"HowLongToBeat",nome:o.name}}catch(e){}}
-if(!t){try{if(!g.rid){const o=await rawg("/games",{search:g.name,page_size:1});if(o.results&&o.results[0])g.rid=o.results[0].id}if(g.rid){const d=await rawg("/games/"+g.rid,{});if(d.playtime>0)t={avg:d.playtime,src:"RAWG"}}}catch(e){}}
-if(t){g.hltb=t;save()}else sem.add(g.id)}
-function blocoTempo(g,carregando){const t=g.hltb,c=(l,v)=>h("div",{},h("small",{},l),h("b",{},v>0?fh(v)+" h":"—"));let corpo;
+if(t){g.hltb=t;save()}else{sem.add(g.id);if(g.hltb){delete g.hltb;save()}}}
+function blocoTempo(g,carregando){const t=g.hltb&&g.hltb.main!==undefined?g.hltb:null,c=(l,v)=>h("div",{},h("small",{},l),h("b",{},v>0?fh(v)+" h":"—"));let corpo;
 if(t&&t.main!==undefined)corpo=[h("div",{class:"mst"},c("História principal",t.main),c("Principal + extras",t.extra),c("Completista (100%)",t.full)),h("div",{class:"note"},"Fonte: HowLongToBeat (tempo médio de quem terminou)"+(t.nome&&norm(t.nome)!==norm(g.name)?" — de “"+t.nome+"”, confira se é o jogo certo":"")+".")];
-else if(t&&t.avg)corpo=[h("div",{class:"mst"},c("Tempo médio",t.avg)),h("div",{class:"note"},"Fonte: RAWG (média dos jogadores). Pra ver história, extras e 100%, abra pelo servidor.pyw.")];
-else corpo=[h("div",{class:"note"},carregando?"Buscando o tempo de jogo…":"Não achei dados de tempo para este jogo.")];
+else corpo=[h("div",{class:"note"},carregando?"Buscando o tempo de jogo…":(srv?"Sem dados de tempo para este jogo (o HowLongToBeat não respondeu ou não achou).":"Abra pelo servidor.pyw para buscar o tempo (HowLongToBeat)."))];
 return h("div",{class:"tempo"},h("div",{class:"lab"},"⏱ Quanto tempo leva pra zerar"),...corpo)}
 const _p=pintaInfo;
 pintaInfo=function(g,box,st){_p(g,box,st);if(!NP(g))return;
 const lab=[...box.querySelectorAll(".lab")].find(x=>/Resumo/.test(x.textContent));if(!lab)return;
 const oculto=[];for(let e=lab;e&&!e.classList.contains("row");e=e.nextElementSibling){e.style.display="none";oculto.push(e)}
-const carregando=!RO&&!g.hltb&&!sem.has(g.id);
+const carregando=!RO&&srv&&!(g.hltb&&g.hltb.main!==undefined)&&!sem.has(g.id);
 const el=blocoTempo(g,carregando);
 el.append(h("button",{class:"btn g",style:"margin-top:8px",onclick:e=>{const v=oculto[0].style.display==="none";oculto.forEach(x=>x.style.display=v?"":"none");e.target.textContent=v?"⏱ Ver tempo de jogo":"📖 Ver resumo"}},"📖 Ver resumo"));
 lab.before(el);
 if(carregando&&!pend.has(g.id)){pend.add(g.id);buscaTempo(g).finally(()=>{pend.delete(g.id);if(box.isConnected)pintaInfo(g,box,st)})}};
+})();
+</script>
+<style>
+#now{display:block!important;overflow:visible!important}
+.qd{background:linear-gradient(135deg,color-mix(in srgb,var(--p1) 22%,var(--bg2)),var(--bg2));border:1px solid var(--p1);padding:12px 14px;box-shadow:0 0 30px var(--glow)}
+.qh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:12px;font-weight:700;letter-spacing:1.5px;color:var(--p3)}
+.qc{display:flex;gap:14px;overflow:auto;padding-bottom:4px}
+.qk{flex:none;width:min(430px,92%);display:flex;gap:12px;background:var(--bg2);border:1px solid var(--line);padding:10px;animation:fade .4s both}
+.qimg{width:108px;aspect-ratio:3/4;flex:none;cursor:pointer;overflow:hidden;border:1px solid var(--p2);background:var(--pm);display:grid;place-items:center;text-align:center;font-size:12px}.qimg img{width:100%;height:100%;object-fit:cover}
+.qb{min-width:0;flex:1;display:flex;flex-direction:column;gap:5px}.qb>b{cursor:pointer;font-size:16px}
+.qhr input{width:72px;background:#0006;border:1px solid var(--line);padding:3px 5px;text-align:center}
+.qbar{height:6px;background:var(--bg)}.qbar i{display:block;height:100%;background:linear-gradient(90deg,var(--p1),var(--acc))}
+.pk{display:flex;gap:10px;align-items:center;background:var(--bg2);border:1px solid var(--line);padding:6px;cursor:pointer;text-align:left;color:#fff;font:inherit}.pk:hover{border-color:var(--p2)}.pk img,.pk .pi{width:42px;height:56px;object-fit:cover;flex:none;background:var(--pm)}
+</style>
+<script>
+(function(){
+const ya=()=>new Date().getFullYear(),fh=v=>(Math.round(v*10)/10).toString().replace(".",",");
+let o3=null,k3=null;
+function fecha3(){if(o3){o3.remove();o3=null}if(k3){document.removeEventListener("keydown",k3);k3=null}}
+function abre3(corpo){fecha3();o3=h("div",{id:"o2",onclick:e=>{if(e.target===o3)fecha3()}},h("div",{class:"o2b"},h("button",{class:"o2x",onclick:fecha3,title:"Fechar (Esc)"},"✕"),corpo));document.body.append(o3);k3=e=>{if(e.key=="Escape")fecha3()};document.addEventListener("keydown",k3)}
+function mudar(g,st,msg){g.status=st;if(st=="Zerado"&&!g.year)g.year=ya();save();stats();table();note(msg)}
+function escolher(){
+const ordem={"Quero jogar":0,"Na biblioteca":1,"Pausado":2,"Abandonado":3},cand=games.filter(g=>!g.dlcOf&&g.status in ordem).sort((a,b)=>ordem[a.status]-ordem[b.status]||a.name.localeCompare(b.name));
+const lista=h("div",{style:"display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;margin-top:10px"}),q=h("input",{class:"in",placeholder:"Filtrar por nome…",style:"width:100%",oninput:()=>pinta()});
+function pinta(){const t=norm(q.value);lista.replaceChildren(...cand.filter(g=>norm(g.name).includes(t)).slice(0,60).map(g=>h("button",{class:"pk",onclick:()=>{fecha3();mudar(g,"Jogando","▶ “"+g.name+"” entrou no quadro.")}},g.cover?h("img",{src:crop(g.cover,84,112),alt:"",onerror:e=>e.target.remove()}):h("div",{class:"pi"}),h("div",{},h("b",{},g.name),h("div",{class:"fr"},g.status)))));if(!lista.children.length)lista.append(h("div",{class:"note"},cand.length?"Nenhum jogo com esse nome.":"Não há jogos na fila. Adicione jogos como “Quero jogar” ou “Na biblioteca”."))}
+abre3(h("div",{},h("h2",{style:"margin:0 0 8px;text-align:center"},"➕ O que você está jogando?"),q,lista));pinta();q.focus()}
+const card=g=>{const t=g.hltb&&g.hltb.main>0?g.hltb:null,pct=t&&g.hours>0?Math.min(100,Math.round(g.hours/t.main*100)):null;
+return tipBind(h("div",{class:"qk"},h("div",{class:"qimg",onclick:()=>info(g)},g.cover?h("img",{src:crop(g.cover,216,288),alt:"",onerror:e=>e.target.remove()}):g.name),
+h("div",{class:"qb"},h("b",{onclick:()=>info(g)},g.name),h("div",{class:"fr"},[g.franchise,(g.platforms||[]).join(", ")].filter(Boolean).join(" · ")),
+RO?h("div",{},"⏱ "+fh(g.hours||0)+" h jogadas"):h("label",{class:"qhr"},"⏱ ",h("input",{type:"number",min:0,step:"0.5",value:g.hours??"",placeholder:"0",oninput:e=>{g.hours=e.target.value===""?null:+e.target.value;save()},onchange:()=>stats()})," h jogadas"),
+pct!=null?h("div",{},h("div",{class:"qbar"},h("i",{style:"width:"+pct+"%"})),h("div",{class:"fr"},"≈ "+pct+"% da história principal (~"+fh(t.main)+" h)")):null,
+RO?null:h("div",{class:"row",style:"margin-top:auto"},h("button",{class:"btn",onclick:()=>{confete(false);mudar(g,"Zerado","🎉 “"+g.name+"” zerado!")}},"✔ Zerei"),h("button",{class:"btn g",onclick:()=>mudar(g,"Pausado","⏸ “"+g.name+"” pausado.")},"⏸"),h("button",{class:"btn g",title:"Tirar do quadro (volta pra fila)",onclick:()=>mudar(g,"Quero jogar","“"+g.name+"” voltou pra fila.")},"✕")))),g)};
+nowStrip=function(){const E=$("now"),L=games.filter(g=>g.status=="Jogando"&&!g.dlcOf);E.replaceChildren();if(RO&&!L.length)return;
+E.append(h("div",{class:"qd"},h("div",{class:"qh"},h("span",{},"🎮 JOGANDO AGORA"),RO?null:h("button",{class:"btn g",onclick:escolher},"➕ Colocar jogo no quadro")),
+h("div",{class:"qc"},...L.map(card),L.length?null:h("div",{class:"note"},"O quadro está vazio. Clique em “Colocar jogo no quadro” e escolha o que você está jogando agora."))))};
+nowStrip();
 })();
 </script>
 </body></html>
