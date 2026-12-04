@@ -555,4 +555,58 @@ nowStrip();
 </script>
 
 
+<style>
+#intro{position:fixed;inset:0;z-index:200;background:var(--bg);display:grid;place-items:center;overflow:hidden;cursor:pointer}
+#intro.sai{animation:isai .6s ease-in forwards}
+@keyframes isai{to{opacity:0;transform:scale(1.06)}}
+#intro .ig{position:absolute;inset:-20%;background:radial-gradient(600px 420px at 50% 45%,var(--glow),transparent 70%),radial-gradient(500px 360px at 85% 85%,color-mix(in srgb,var(--acc) 22%,transparent),transparent 70%);animation:ifade 1s both}
+@keyframes ifade{from{opacity:0}to{opacity:1}}
+#intro .icv{position:absolute;inset:0;pointer-events:none}
+#intro .icr{position:absolute;left:0;right:0;display:flex;gap:10px;justify-content:center;opacity:.38;filter:saturate(1.2)}
+#intro .icr.t{top:5vh}#intro .icr.b{bottom:5vh}
+#intro .icr img{width:clamp(54px,12vw,118px);aspect-ratio:3/4;object-fit:cover;flex:none;animation:ifly .9s cubic-bezier(.2,.9,.3,1) both}
+#intro .icr.t img{--x:-120vw}#intro .icr.b img{--x:120vw}
+@keyframes ifly{from{transform:translateX(var(--x)) rotate(8deg);opacity:0}to{transform:none;opacity:1}}
+#intro .ic{position:relative;text-align:center;padding:0 16px}
+#intro .ih{width:clamp(110px,26vw,170px);margin:0 auto;display:block;filter:drop-shadow(0 0 22px var(--glow));animation:ibeat 1.2s ease-in-out 1.3s infinite}
+@keyframes ibeat{50%{transform:scale(1.08)}}
+#intro .px{opacity:0;transform-box:fill-box;transform-origin:center;animation:ipx .35s cubic-bezier(.2,1.6,.4,1) forwards}
+@keyframes ipx{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:scale(1)}}
+#intro .tw{opacity:0;animation:ipx .3s ease-out 1.2s forwards,itw 1.4s steps(1) 1.6s infinite}
+@keyframes itw{50%{opacity:0}}
+#intro .it{margin-top:14px;font-weight:800;letter-spacing:.14em;font-size:clamp(30px,9vw,64px);color:#fff;text-shadow:0 0 24px var(--glow);white-space:nowrap}
+#intro .it span{display:inline-block;opacity:0;animation:ilt .5s cubic-bezier(.2,1.4,.4,1) forwards}
+@keyframes ilt{from{opacity:0;transform:translateY(24px) scale(.7)}to{opacity:1;transform:none}}
+#intro .is{margin-top:8px;font-size:clamp(12px,3.4vw,16px);color:var(--p3);letter-spacing:.08em;min-height:22px;opacity:0;transition:opacity .6s}
+#intro .is.on{opacity:1}
+#intro .isk{position:absolute;right:16px;bottom:14px;background:none;border:1px solid var(--line);color:var(--mut);padding:6px 12px;font:inherit;cursor:pointer}
+</style>
+<script>
+(function(){
+function heart(){
+ const rect=(x,y,w,hh,c,dl)=>`<rect class="px" x="${x}" y="${y}" width="${w}" height="${hh}" style="fill:${c};animation-delay:${dl}s"/>`;
+ const P="var(--p1)";let s="";
+ s+=rect(67,112,26,13,P,.05)+rect(54,99,52,13,P,.17)+rect(41,86,78,13,P,.29)+rect(28,73,104,13,P,.41)+rect(28,60,104,13,P,.53)+rect(28,47,104,13,P,.65)+rect(41,34,26,13,P,.77)+rect(93,34,26,13,P,.77);
+ s+=rect(41,47,13,13,"var(--p3)",.95)+rect(41,60,13,13,"var(--p3)",.95)+rect(93,86,26,13,"var(--pm)",.95);
+ s+=`<rect class="tw" x="122" y="24" width="12" height="12" style="fill:var(--acc)"/><rect class="tw" x="26" y="124" width="8" height="8" style="fill:var(--acc);animation-delay:1.4s,2s"/>`;
+ return `<svg class="ih" viewBox="0 0 160 160" shape-rendering="crispEdges" aria-hidden="true">${s}</svg>`}
+function intro(force){
+ if(!force&&(fxOff()||sessionStorage.getItem("intro_done")))return;
+ try{sessionStorage.setItem("intro_done","1")}catch(e){}
+ const velho=document.getElementById("intro");if(velho)velho.remove();
+ const it=h("div",{class:"it"},...[..."MEUS JOGOS"].map((c,i)=>h("span",{style:"animation-delay:"+(1.05+i*.07)+"s"},c==" "?"\u00a0":c)));
+ const hw=document.createElement("div");hw.innerHTML=heart();
+ const is=h("div",{class:"is"}),icv=h("div",{class:"icv"});
+ const el=h("div",{id:"intro"},h("div",{class:"ig"}),icv,h("div",{class:"ic"},hw.firstChild,it,is),h("button",{class:"isk"},"Pular ›"));
+ document.body.append(el);
+ const fim=()=>{if(!el.isConnected||el.classList.contains("sai"))return;el.classList.add("sai");setTimeout(()=>el.remove(),650)};
+ el.onclick=fim;
+ setTimeout(()=>{const L=games.filter(g=>g.cover&&!g.dlcOf).slice(0,14);if(!L.length)return;const mk=(arr,cl)=>h("div",{class:"icr "+cl},...arr.map((g,i)=>h("img",{src:crop(g.cover,160,214),alt:"",style:"animation-delay:"+(i*.08)+"s",onerror:e=>e.target.remove()})));icv.append(mk(L.slice(0,7),"t"),mk(L.slice(7).concat(L.slice(0,Math.max(0,7-L.slice(7).length))),"b"))},400);
+ setTimeout(()=>{const b=games.filter(g=>!g.dlcOf),hr=Math.round(games.reduce((a,g)=>a+(+g.hours||0),0)),pl=b.filter(g=>g.status=="Platinado").length;is.textContent=b.length+" jogos · "+hr+" h jogadas · "+pl+" platinas";is.classList.add("on")},1900);
+ setTimeout(fim,4200)}
+const lg=document.querySelector(".logo");if(lg){lg.style.cursor="pointer";lg.title="Rever a abertura";lg.addEventListener("click",()=>intro(true))}
+intro(false);
+})();
+</script>
+
 </body></html>
