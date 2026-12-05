@@ -609,4 +609,56 @@ intro(false);
 })();
 </script>
 
+<style>
+.inst{margin-left:5px;font-size:12px}
+.cv .instb{position:absolute;right:6px;bottom:28px;font-size:17px;filter:drop-shadow(0 1px 3px #000)}
+.ii{display:flex;gap:10px;align-items:center;background:var(--bg2);border:1px solid var(--line);padding:6px 8px;margin:6px 0}
+.ii.hl{border-color:var(--acc);box-shadow:0 0 22px var(--glow);animation:fade .4s both}
+.ii img,.ii .pi{width:42px;height:56px;object-fit:cover;flex:none;background:var(--pm)}
+.ii .im{flex:1;min-width:0}.ii .im b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ii .btn{padding:6px 10px;flex:none}
+.o2b details{margin:12px 0}.o2b summary{cursor:pointer;color:var(--p3);font-weight:700}
+</style>
+<script>
+(function(){
+const STOP=new Set("the of a an and edition game year goty remastered remaster definitive complete collection special deluxe ultimate digital version hd enhanced directors cut anniversary".split(" "));
+const ROM={ii:"2",iii:"3",iv:"4",v:"5",vi:"6",vii:"7",viii:"8",ix:"9"};
+const toks=s=>norm(String(s).replace(/[™®©]/g,"")).split(" ").filter(t=>t&&!STOP.has(t)).map(t=>ROM[t]||t);
+function casa(a,b){const A=new Set(toks(a)),B=new Set(toks(b));if(!A.size||!B.size)return 0;let i=0;A.forEach(t=>{if(B.has(t))i++});return i/(A.size+B.size-i)}
+const melhor=(nome,it)=>{let b=null,bs=0;for(const x of it){const s=casa(nome,x.nome);if(s>bs){bs=s;b=x}}return bs>=.8?b:null};
+let ULT=null,ord="status",o4=null,k4=null;
+function marcar(d){ULT=d;let mud=false;games.forEach(g=>{if(g.dlcOf)return;const m=melhor(g.name,d.itens),o=m?m.origem:null;if((g.inst||null)!==o){if(o)g.inst=o;else delete g.inst;mud=true}});if(mud){save();table()}}
+function detectar(novo){return fetch("/api/instalados"+(novo?"?novo=1":"")).then(r=>r.json()).then(d=>{if(d&&d.itens)marcar(d);return d}).catch(()=>null)}
+const _t=table;table=function(){_t.apply(this,arguments);try{pinta()}catch(e){}};
+function pinta(){document.querySelectorAll("#tb tr:not(.fold)").forEach(tr=>{const c=tr.children[0];if(!c||c.querySelector(".inst"))return;const g=games[parseInt(c.textContent)-1];if(g&&g.inst)c.append(h("span",{class:"inst",title:"Instalado no PC ("+g.inst+")"},"💾"))});
+document.querySelectorAll(".gc").forEach(c=>{const n=c.querySelector(".gt"),cv=c.querySelector(".cv");if(!n||!cv||cv.querySelector(".instb"))return;const g=games.find(x=>x.name===n.textContent);if(g&&g.inst)cv.append(h("span",{class:"instb",title:"Instalado no PC ("+g.inst+")"},"💾"))})}
+function fecha4(){if(o4){o4.remove();o4=null}if(k4){document.removeEventListener("keydown",k4);k4=null}}
+function abre4(corpo){fecha4();o4=h("div",{id:"o2",onclick:e=>{if(e.target===o4)fecha4()}},h("div",{class:"o2b"},h("button",{class:"o2x",onclick:fecha4,title:"Fechar (Esc)"},"✕"),corpo));document.body.append(o4);k4=e=>{if(e.key=="Escape")fecha4()};document.addEventListener("keydown",k4)}
+const OR={"Jogando":0,"Pausado":1,"Quero jogar":2,"Na biblioteca":3};
+const tmp=g=>g.hltb&&g.hltb.main>0?g.hltb.main:1e9;
+function fila(){
+const box=h("div",{});abre4(box);
+const render=()=>{
+ const cand=games.filter(g=>!g.dlcOf&&g.inst&&g.status in OR).sort((a,b)=>ord=="curtos"?(tmp(a)-tmp(b))||OR[a.status]-OR[b.status]:OR[a.status]-OR[b.status]||a.name.localeCompare(b.name)),
+  feitos=games.filter(g=>!g.dlcOf&&g.inst&&(g.status=="Zerado"||g.status=="Platinado")),
+  fora=ULT?ULT.itens.filter(x=>x.origem!=="Windows"&&!games.some(g=>!g.dlcOf&&casa(g.name,x.nome)>=.8)):[];
+ const info2=ULT?ULT.itens.length+" itens lidos ("+Object.entries(ULT.fontes).filter(([,n])=>n).map(([k,n])=>k+" "+n).join(", ")+") · lido às "+ULT.hora:(srv?"Lendo o PC…":"Mostrando a última leitura salva. Abra pelo servidor.pyw para atualizar.");
+ const row=g=>h("div",{class:"ii",id:"ii"+g.id},g.cover?h("img",{src:crop(g.cover,84,112),alt:"",onerror:e=>e.target.remove()}):h("div",{class:"pi"}),h("div",{class:"im"},h("b",{},g.name),h("div",{class:"fr"},g.status+" · 💾 "+g.inst+(tmp(g)<1e9?" · ⏱ ~"+(Math.round(tmp(g)*10)/10).toString().replace(".",",")+" h":""))),
+  RO||g.status=="Jogando"?null:h("button",{class:"btn",onclick:()=>{g.status="Jogando";save();stats();table();note("▶ “"+g.name+"” entrou no quadro.");render()}},"▶ Jogar"),h("button",{class:"btn g",onclick:()=>{fecha4();info(g)}},"ℹ️"));
+ box.replaceChildren(h("h2",{style:"text-align:center;margin:0 0 4px"},"💾 Instalados no PC"),h("div",{class:"note",style:"text-align:center"},info2),
+  h("div",{class:"row",style:"justify-content:center;margin:10px 0"},srv?h("button",{class:"btn g",onclick:async e=>{e.target.textContent="Lendo…";await detectar(true);render()}},"🔄 Ler de novo"):null,
+   h("button",{class:"btn g",onclick:()=>{ord=ord=="status"?"curtos":"status";render()}},ord=="status"?"⏱ Mais curtos primeiro":"↕ Por status"),
+   h("button",{class:"btn g",onclick:()=>{const p=cand.filter(g=>g.status!="Jogando");if(!p.length){note("Nada na fila pra sortear.");return}const g=p[Math.floor(Math.random()*p.length)];render();const el=document.getElementById("ii"+g.id);if(el){el.classList.add("hl");el.scrollIntoView({block:"center",behavior:"smooth"})}note("🎲 Sorteado: “"+g.name+"”");confete(false)}},"🎲 Sortear")),
+  h("h3",{style:"margin:8px 0 0"},"Fila para jogar ("+cand.length+")"),
+  ...(cand.length?cand.map(row):[h("div",{class:"note"},"Nenhum jogo da sua lista foi encontrado instalado (com status Quero jogar, Na biblioteca, Pausado ou Jogando).")]),
+  feitos.length?h("details",{},h("summary",{},"✅ Já zerados e ainda instalados ("+feitos.length+") — dá pra liberar espaço"),h("div",{class:"note"},feitos.map(g=>g.name).join(" · "))):null,
+  !RO&&fora.length?h("details",{},h("summary",{},"➕ Instalados que não estão na sua lista ("+fora.length+")"),...fora.slice(0,40).map(x=>h("div",{class:"ii"},h("div",{class:"im"},h("b",{},x.nome),h("div",{class:"fr"},x.origem)),h("button",{class:"btn",onclick:()=>{fecha4();$("q").value=x.nome;search()}},"➕ Adicionar")))):null)};
+render();if(srv)detectar(false).then(d=>{if(d&&o4)render()})}
+const bt=h("button",{class:"btn g",onclick:fila},"💾 Instalados");
+const rb=document.querySelector(".rbts");rb?rb.append(bt):$("cnt").before(bt);
+let n=0;const iv=setInterval(()=>{n++;if(n>40||RO){clearInterval(iv);return}if(typeof srv!=="undefined"&&srv&&typeof pronto!=="undefined"&&pronto){clearInterval(iv);detectar(false)}},500);
+pinta();
+})();
+</script>
+
 </body></html>
