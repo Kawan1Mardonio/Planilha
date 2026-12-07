@@ -668,4 +668,40 @@ pinta();
 })();
 </script>
 
+<style>
+@property --ang{syntax:"<angle>";inherits:false;initial-value:0deg}
+@keyframes platspin{to{--ang:360deg}}
+@keyframes platshine{0%,55%{transform:translateX(-130%)}100%{transform:translateX(130%)}}
+@keyframes twk2{0%,100%{opacity:0;transform:scale(.4) rotate(0)}50%{opacity:1;transform:scale(1.15) rotate(25deg)}}
+@keyframes foil{to{background-position:200% 0}}
+@keyframes trobob{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-3px) scale(1.12)}}
+.gc .cv.plat{border:2px solid transparent;background:linear-gradient(var(--bg2),var(--bg2)) padding-box,conic-gradient(from var(--ang),#e8edf3,#8fc9ff,#ffffff,#b5bfcc,#e8edf3) border-box;animation:platspin 5s linear infinite;box-shadow:0 0 22px rgba(160,210,255,.45)}
+.cv.plat::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(115deg,transparent 38%,rgba(255,255,255,.55) 50%,transparent 62%);animation:platshine 4s ease-in-out infinite}
+.cv.plat .tro{z-index:3;font-size:22px;filter:drop-shadow(0 0 8px #cfe6ff);animation:trobob 2.4s ease-in-out infinite}
+.cv.plat .bd{background:linear-gradient(90deg,#c9d2dd,#fff,#a9b7c9,#fff,#c9d2dd)!important;background-size:200% 100%;color:#243044!important;animation:foil 3.5s linear infinite;z-index:3}
+.spk{position:absolute;z-index:3;color:#fff;font-size:15px;pointer-events:none;text-shadow:0 0 8px #bfe3ff,0 0 14px #8fc9ff;opacity:0;animation:twk2 2.4s ease-in-out infinite}
+tr.plat td:nth-child(2){box-shadow:inset 3px 0 0 #dfe8f2}
+tr.plat select.st{background:linear-gradient(90deg,#c9d2dd,#fff,#a9b7c9)!important;color:#243044!important}
+.kpi:nth-child(3)::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.5) 50%,transparent 60%);animation:platshine 4.5s ease-in-out infinite}
+#plb{position:fixed;inset:0;z-index:150;display:grid;place-content:center;text-align:center;pointer-events:none;background:radial-gradient(circle,rgba(190,225,255,.3),transparent 62%);animation:plbk 2.7s ease both}
+@keyframes plbk{0%{opacity:0}12%,78%{opacity:1}100%{opacity:0}}
+.pl1{font-size:clamp(70px,16vw,140px);animation:plz .7s cubic-bezier(.2,1.6,.4,1) both;filter:drop-shadow(0 0 30px #bfe3ff)}
+@keyframes plz{from{transform:scale(.2) rotate(-25deg);opacity:0}to{transform:none;opacity:1}}
+.pl2{font-size:clamp(40px,11vw,96px);font-weight:900;letter-spacing:.1em;background:linear-gradient(90deg,#9fb4c8,#fff,#cfe6ff,#fff,#9fb4c8);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:foil 1.6s linear infinite}
+.pl3{color:#fff;font-size:clamp(16px,4vw,26px);text-shadow:0 2px 12px #000;margin-top:4px}
+[data-fx=off] .cv.plat,[data-fx=off] .cv.plat::before,[data-fx=off] .cv.plat .bd,[data-fx=off] .cv.plat .tro,[data-fx=off] .spk,[data-fx=off] .kpi:nth-child(3)::after{animation:none!important}
+</style>
+<script>
+(function(){
+let snap=null;if(!RO)setTimeout(()=>{snap=new Map(games.map(g=>[g.id,g.status]))},4000);
+function banner(g){if(fxOff())return;const el=h("div",{id:"plb"},h("div",{class:"pl1"},"🏆"),h("div",{class:"pl2"},"PLATINA!"),h("div",{class:"pl3"},g.name));document.body.append(el);setTimeout(()=>el.remove(),2800)}
+function platPos(){
+document.querySelectorAll(".cv.plat").forEach(cv=>{if(cv.querySelector(".spk"))return;[[12,16],[78,28],[26,66],[68,80]].forEach(([x,y],i)=>cv.append(h("span",{class:"spk",style:"left:"+x+"%;top:"+y+"%;animation-delay:"+(i*.6)+"s"},"✦")))});
+document.querySelectorAll("#tb tr:not(.fold)").forEach(tr=>{const s=tr.querySelector("select.st");tr.classList.toggle("plat",!!s&&s.value==="Platinado")});
+if(snap){games.forEach(g=>{const o=snap.get(g.id);if(g.status==="Platinado"&&o!=="Platinado")banner(g);snap.set(g.id,g.status)})}}
+const _tp=table;table=function(){_tp.apply(this,arguments);try{platPos()}catch(e){}};
+platPos();
+})();
+</script>
+
 </body></html>
