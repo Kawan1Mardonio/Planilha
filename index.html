@@ -704,4 +704,31 @@ platPos();
 })();
 </script>
 
+<style>
+#md .mbox{display:grid;grid-template-columns:220px minmax(0,1fr);gap:0;padding:0 0 22px;overflow:auto;max-width:940px}
+#md .mbox>div:last-child{display:contents}
+#md .mbox>.mx{position:absolute;right:10px;top:8px;z-index:6;background:#000a;border:1px solid var(--line);width:30px;height:30px;line-height:1;padding:0;color:#fff;font-size:16px;cursor:pointer}
+#md .mban{grid-column:1/-1;grid-row:1;width:100%;height:215px;aspect-ratio:auto;object-fit:cover;margin:0;border:0;display:block;-webkit-mask-image:linear-gradient(#000 52%,transparent);mask-image:linear-gradient(#000 52%,transparent)}
+#md .mban.fake{filter:blur(16px) brightness(.62) saturate(1.3);clip-path:inset(0)}
+#md .mban.none{background:linear-gradient(135deg,var(--hd),var(--bg2))}
+#md .mbox>div:nth-child(2){grid-column:1;grid-row:2/span 4;align-self:start;margin:-120px 0 0;padding-left:22px;position:relative;z-index:3}
+#md .mcv{width:100%;aspect-ratio:3/4;object-fit:cover;border:2px solid var(--p2);box-shadow:0 14px 34px #000c,0 0 26px var(--glow)}
+#md .mcv.plat{border:3px solid transparent;background:linear-gradient(var(--bg2),var(--bg2)) padding-box,conic-gradient(from var(--ang),#e8edf3,#8fc9ff,#fff,#b5bfcc,#e8edf3) border-box;animation:platspin 5s linear infinite}
+#md .mbox>div:last-child>:not(.mban):not(.full){grid-column:2;padding:0 24px 0 22px}
+#md .mbox>div:last-child>.full{grid-column:1/-1;padding:0 24px 0 22px}
+#md .mbox h2{font-size:28px;margin:0 0 2px!important;padding-top:6px}
+#md .chip.platchip{background:linear-gradient(90deg,#c9d2dd,#fff,#a9b7c9)!important;color:#243044!important;border-color:transparent!important}
+@media (max-width:720px){#md .mbox{grid-template-columns:128px minmax(0,1fr)}#md .mban{height:140px}#md .mbox>div:nth-child(2){margin-top:-70px;padding-left:12px}#md .mbox h2{font-size:20px}#md .mbox>div:last-child>:not(.mban):not(.full){padding:0 12px 0 12px}#md .mbox>div:last-child>.full{padding:0 12px}}
+</style>
+<script>
+(function(){
+function ajusta(g,box){const dir=box.lastElementChild;if(!dir||dir.classList.contains("mx"))return;
+if(!dir.querySelector(".mban"))dir.prepend(g.cover?h("img",{class:"mban fake",src:crop(g.cover,300,400),alt:"",onerror:e=>e.target.replaceWith(h("div",{class:"mban none"}))}):h("div",{class:"mban none"}));
+const m=dir.querySelector(".mst");if(m){let e=m.nextElementSibling;while(e){e.classList.add("full");e=e.nextElementSibling}}
+const cv=box.querySelector(".mcv");if(cv&&g.status==="Platinado")cv.classList.add("plat");
+const ch=dir.querySelector(".chips .chip.on");if(ch&&g.status==="Platinado")ch.classList.add("platchip")}
+const _p=pintaInfo;pintaInfo=function(g,box,st){_p(g,box,st);try{ajusta(g,box)}catch(e){}};
+})();
+</script>
+
 </body></html>
