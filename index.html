@@ -225,7 +225,7 @@ function aplicaCores(o){const st=document.documentElement.style;CK.forEach(k=>st
 const ok=o&&hx(o.p1)&&hx(o.acc)&&hx(o.bg);CORES=ok?{p1:hx(o.p1),acc:hx(o.acc),bg:hx(o.bg)}:null;
 const mt=document.querySelector('meta[name=theme-color]');
 if(!CORES){if(mt)mt.content="#0c0f1a";return}
-const{p1,acc,bg}=CORES,W="#ffffff",K="#000000",claro=lum(bg)>.5,tx=claro?"#111111":"#ffffff",V={"--bg":bg,"--bg2":mix(bg,p1,.1),"--hd":mix(p1,K,.35),"--line":mix(bg,p1,.22),"--p1":p1,"--p1h":mix(p1,W,.2),"--p2":mix(p1,W,.5),"--p3":mix(p1,W,.78),"--pd":mix(p1,K,.5),"--pm":mix(p1,K,.45),"--pl":mix(bg,p1,.18),"--hov":mix(bg,p1,.12),"--acc":acc,"--accTx":lum(acc)>.4?mix(acc,K,.88):W,"--sq":mix(bg,tx,.25),"--bar":p1+"88","--glow":p1+"66","--mut":mix(tx,bg,.45),"--tx":tx};
+const{acc,bg}=CORES,W="#ffffff",K="#000000",p1=lum(CORES.p1)>.3?mix(CORES.p1,K,.42):CORES.p1,claro=lum(bg)>.5,tx=claro?"#111111":"#ffffff",V={"--bg":bg,"--bg2":mix(bg,p1,.1),"--hd":mix(p1,K,.35),"--line":mix(bg,p1,.22),"--p1":p1,"--p1h":mix(p1,W,.2),"--p2":mix(p1,W,.5),"--p3":mix(p1,W,.78),"--pd":mix(p1,K,.5),"--pm":mix(p1,K,.45),"--pl":mix(bg,p1,.18),"--hov":mix(bg,p1,.12),"--acc":acc,"--accTx":lum(acc)>.4?mix(acc,K,.88):W,"--sq":mix(bg,tx,.25),"--bar":p1+"88","--glow":p1+"66","--mut":mix(tx,bg,.45),"--tx":tx};
 Object.entries(V).forEach(([k,v])=>st.setProperty(k,v));st.colorScheme=claro?"light":"dark";if(mt)mt.content=bg}
 function aplicaPlat(o){const st=document.documentElement.style;PK.forEach(k=>st.removeProperty(k));
 const k4=["pa","pb","pc","ph"],ok=o&&k4.every(k=>hx(o[k]));PLAT=ok?Object.fromEntries(k4.map(k=>[k,hx(o[k])])):null;if(!PLAT)return;
