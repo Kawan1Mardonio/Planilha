@@ -299,7 +299,7 @@ function match(fn){const n=norm(fn.replace(/\.[^.]+$/,"")),nt=n.split(" ").filte
 async function bulk(fs){fs=fs.filter(f=>f.type.startsWith("image/"));if(!fs.length)return;note("Enviando "+fs.length+" imagem(ns)…");let ok=0,miss=[];for(const f of fs){const g=match(f.name);if(g&&await setCover(g,f,true))ok++;else miss.push(f.name)}table();note(ok+" capa(s) aplicada(s)."+(miss.length?" Sem jogo correspondente: "+miss.slice(0,5).join(", ")+(miss.length>5?"…":"")+". Arraste essas imagens direto no jogo certo.":""))}
 function card(g,n){const st=ST[g.status],cv=h("div",{class:"cv",tabindex:"0",role:"button","aria-label":"Abrir informações de "+g.name,onkeydown:e=>{if(e.target===e.currentTarget&&(e.key=="Enter"||e.key==" ")){e.preventDefault();info(g)}},onclick:()=>info(g)},g.cover?h("img",{src:crop(g.cover,360,480),alt:g.name,loading:"lazy",decoding:"async",onerror:e=>{if(!e.target.dataset.f){e.target.dataset.f=1;e.target.src=g.cover}}}):h("div",{class:"ph",style:`background:linear-gradient(${hue(g.name)%180}deg,hsl(${250+hue(g.name)%60},60%,24%),var(--bg))`},g.name),h("div",{class:"bd",style:`background:${st[0]};color:${st[1]}`},g.status),g.dlcOf?h("div",{class:"bd",style:"top:0;bottom:auto;background:var(--p2);color:#000"},"DLC"):null,h("div",{class:"ov"},srv?h("button",{title:"Outra capa (SteamGridDB)",onclick:e=>{e.stopPropagation();outraCapa(g)}},"🔄"):null,assets?h("button",{title:"Trocar capa",onclick:e=>{e.stopPropagation();capTarget=g;$("f1").click()}},"📷"):null,h("button",{title:"Editar plataformas, gêneros e tags",onclick:e=>{e.stopPropagation();edit(g)}},"✎")));
 const c=h("div",{class:"gc",style:`animation-delay:${Math.min(n,16)*30}ms`},cv,h("div",{class:"gt"},g.name),h("div",{class:"gm"},[g.year,star(g.rating),g.hours?g.hours+" h":""].filter(Boolean).join(" · ")),(g.tags||[]).length?h("div",{class:"gtg"},...g.tags.map(x=>h("span",{class:"tg"},x))):null);
-if(g.status=="Platinado"){cv.classList.add("plat");cv.append(h("div",{class:"tro"},"🏆"))}if(g.status=="Jogando")cv.classList.add("now");tilt(cv);tipBind(c,g);c.ondragover=e=>{e.preventDefault();cv.classList.add("drop")};c.ondragleave=()=>cv.classList.remove("drop");c.ondrop=e=>{e.preventDefault();e.stopPropagation();cv.classList.remove("drop");const f=e.dataTransfer.files[0];if(f&&f.type.startsWith("image/"))setCover(g,f)};return c}
+if(g.status=="Platinado"){cv.classList.add("plat");cv.append(h("div",{class:"tro"},"🏆"))}if(g.status=="Jogando")cv.classList.add("now");tilt(cv);c.dataset.gid=g.id;tipBind(c,g);c.ondragover=e=>{e.preventDefault();cv.classList.add("drop")};c.ondragleave=()=>cv.classList.remove("drop");c.ondrop=e=>{e.preventDefault();e.stopPropagation();cv.classList.remove("drop");const f=e.dataTransfer.files[0];if(f&&f.type.startsWith("image/"))setCover(g,f)};return c}
 function drawGrid(r){const W=$("gridw");W.replaceChildren();const gw=h("div",{class:"gw"});W.append(gw);const PR=pastas(r);
 if(view=="capas"){PR.main.forEach(([g],n)=>gw.append(card(g,n)));if(!r.length)gw.append(h("div",{class:"note"},"Nenhum jogo aqui."));pastasGrid(gw,PR);return}
 const gp={};PR.main.forEach(x=>{const y=x[0].year||"Sem ano";(gp[y]=gp[y]||[]).push(x)});
@@ -869,6 +869,27 @@ new MutationObserver(agenda).observe(document.body,{childList:true,subtree:true,
 const _ac=aplicaCores;aplicaCores=function(){const r=_ac.apply(this,arguments);agenda();return r};
 const _tb=table;table=function(){const r=_tb.apply(this,arguments);agenda();return r};
 addEventListener("load",agenda);agenda();
+})();
+</script>
+
+<style>
+.gm.ed{cursor:text}.gm.ed:hover{text-decoration:underline dotted;text-underline-offset:3px}
+.gm.ed:empty{min-height:14px}.gm.ed:empty::before{content:"＋ horas";opacity:.55}
+.gm input{width:66px;background:#0006;border:1px solid var(--p2);color:var(--tx);text-align:center;padding:1px 4px;font:inherit}
+.mst input.hh{width:70px;background:transparent;border:0;border-bottom:1px dashed var(--p2);color:var(--tx);font:inherit;font-size:18px;font-weight:700;padding:0}
+</style>
+<script>
+(function(){
+if(RO)return;
+const marca=()=>document.querySelectorAll(".gc .gm").forEach(m=>{m.classList.add("ed");m.title="Clique para editar as horas jogadas"});
+const _tb=table;table=function(){const r=_tb.apply(this,arguments);try{marca()}catch(e){}return r};
+document.addEventListener("click",e=>{const gm=e.target.closest(".gc .gm");if(!gm||e.target.closest("input"))return;const c=gm.closest(".gc"),g=games.find(x=>x.id===c.dataset.gid);if(!g)return;
+ const inp=h("input",{type:"number",min:0,step:"0.5",value:g.hours??"",placeholder:"horas"});gm.replaceChildren(inp,document.createTextNode(" h"));inp.focus();inp.select();
+ let fim=false;const ok=()=>{if(fim)return;fim=true;g.hours=inp.value===""?null:+inp.value;save();stats();table()};
+ inp.onkeydown=ev=>{if(ev.key==="Enter")ok();else if(ev.key==="Escape"){fim=true;table()}};inp.onblur=ok},true);
+const _pi=pintaInfo;pintaInfo=function(g,box,st){_pi(g,box,st);try{const d=[...box.querySelectorAll(".mst>div")].find(x=>/tempo de jogo/i.test(x.textContent)),bb=d&&d.querySelector("b");
+ if(bb){bb.replaceChildren(h("input",{class:"hh",type:"number",min:0,step:"0.5",value:g.hours??"",placeholder:"0",title:"Editar horas jogadas",oninput:e=>{g.hours=e.target.value===""?null:+e.target.value;save()},onchange:()=>{stats();table()}}),document.createTextNode(" h"));bb.style.cssText="display:flex;align-items:baseline;gap:4px"}}catch(e){}};
+marca();
 })();
 </script>
 
