@@ -947,4 +947,48 @@ table();
 })();
 </script>
 
+<style>
+/* prateleira */
+html[data-shelf] #gridw .gt,html[data-shelf] #gridw .gm{display:none}
+html[data-shelf] .gw{gap:6px}
+html[data-shelf] .gc{contain-intrinsic-size:auto 230px}
+html[data-shelf] .gc .cv{box-shadow:0 8px 14px -6px #000c}
+.gc{--cc:var(--p1)}
+.gc:hover .cv{box-shadow:0 14px 30px color-mix(in srgb,var(--cc) 55%,transparent)!important;border-color:var(--cc)}
+/* cartão com a cor da capa */
+#md .mbox{--cc:var(--p1);border-color:var(--cc);background:linear-gradient(180deg,color-mix(in srgb,var(--cc) 26%,var(--bg2)) 0,var(--bg2) 420px);box-shadow:0 24px 70px #000c,0 0 46px color-mix(in srgb,var(--cc) 42%,transparent)}
+#md .mst>div{border-color:color-mix(in srgb,var(--cc) 45%,var(--line))}
+#md .mcv:not(.plat){border-color:var(--cc)}
+#md .mbox h2{text-shadow:0 2px 18px color-mix(in srgb,var(--cc) 60%,transparent)}
+/* transição: o cartão cresce a partir de onde você clicou */
+@keyframes grow{from{opacity:0;transform:scale(.55)}to{opacity:1;transform:none}}
+#md .mbox.grow{animation:grow .42s cubic-bezier(.2,.9,.3,1) both}
+[data-leve] #md .mbox.grow{animation:none!important}
+</style>
+<script>
+(function(){
+const R=document.documentElement;
+/* ---- prateleira ---- */
+try{R.dataset.shelf=localStorage.getItem("prat")==="1"?"1":""}catch(e){}
+if(!R.dataset.shelf)delete R.dataset.shelf;
+const bp=h("button",{class:"sb"+(R.dataset.shelf?" on":""),id:"vp",title:"Prateleira: só as capas, sem textos (nome e dados aparecem ao passar o mouse)",onclick:()=>{const on=!R.dataset.shelf;if(on){R.dataset.shelf="1";if(!(view==="capas"||view==="capasano"))$("vg").click()}else delete R.dataset.shelf;bp.classList.toggle("on",on);try{localStorage.setItem("prat",on?"1":"0")}catch(e){}}},"📚");
+$("vy").after(bp);
+/* ---- cor dominante da capa ---- */
+function corCapa(g){if(g.cor||!g.cover)return Promise.resolve(g.cor||null);
+ return new Promise(res=>{const im=new Image();im.crossOrigin="anonymous";
+  im.onload=()=>{try{const c=document.createElement("canvas");c.width=c.height=12;const x=c.getContext("2d");x.drawImage(im,0,0,12,12);const d=x.getImageData(0,0,12,12).data;let r=0,gg=0,b=0,w=0;
+   for(let i=0;i<d.length;i+=4){const mx=Math.max(d[i],d[i+1],d[i+2]),mn=Math.min(d[i],d[i+1],d[i+2]),lum=(d[i]+d[i+1]+d[i+2])/3;if(lum<30||lum>235)continue;const wt=1+(mx-mn)/32;r+=d[i]*wt;gg+=d[i+1]*wt;b+=d[i+2]*wt;w+=wt}
+   if(!w)return res(null);let a=[r/w,gg/w,b/w];const m=Math.max(...a);if(m<110)a=a.map(v=>Math.min(255,v*110/Math.max(m,1)));const hx=v=>Math.round(v).toString(16).padStart(2,"0");g.cor="#"+a.map(hx).join("");save();res(g.cor)}catch(e){res(null)}};
+  im.onerror=()=>res(null);im.src=crop(g.cover,60,80)})}
+const _pi=pintaInfo;
+pintaInfo=function(g,box,st){_pi(g,box,st);try{
+ if(!box.dataset.o){box.dataset.o="1";if(!fxOff()&&window.__cx!=null){const r=box.getBoundingClientRect();box.style.transformOrigin=(window.__cx-r.left)+"px "+(window.__cy-r.top)+"px";box.classList.add("grow")}}
+ if(g.cor)box.style.setProperty("--cc",g.cor);else if(g.cover)corCapa(g).then(c=>{if(c&&box.isConnected)box.style.setProperty("--cc",c)})}catch(e){}};
+addEventListener("click",e=>{window.__cx=e.clientX;window.__cy=e.clientY},true);
+/* a cor também aparece no brilho dos blocos */
+const _tb=table;table=function(){const r=_tb.apply(this,arguments);try{document.querySelectorAll(".gc").forEach(c=>{const g=games.find(x=>x.id===c.dataset.gid);if(g&&g.cor)c.style.setProperty("--cc",g.cor)})}catch(e){}return r};
+table();
+})();
+</script>
+
 </body></html>
