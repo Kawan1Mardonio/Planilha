@@ -1049,4 +1049,39 @@ document.addEventListener("keydown",e=>{const t=e.target;if(t.matches&&t.matches
 })();
 </script>
 
+<style>
+#tlo{position:fixed;inset:0;z-index:55;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(10px);overflow:auto;animation:fade .3s both}
+#tlo .tlw{max-width:1150px;margin:0 auto;padding:18px 20px 40px;position:relative}
+#tlo .tlx{position:sticky;top:0;float:right;z-index:3}
+.tly{margin:18px 0}.tlh{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap;border-bottom:2px solid var(--p1);padding-bottom:4px}
+.tlh b{font-size:34px;color:var(--p2);line-height:1}.tlh span{color:var(--p3);font-size:14px}
+.tls{display:flex;gap:10px;overflow-x:auto;padding:12px 2px 16px;scroll-snap-type:x proximity}
+.tlc{flex:none;width:100px;aspect-ratio:3/4;cursor:pointer;background:var(--pm);display:grid;place-items:center;font-size:11px;text-align:center;scroll-snap-align:start;transition:transform .2s,box-shadow .2s}
+.tlc img{width:100%;height:100%;object-fit:cover}.tlc:hover{transform:translateY(-6px) scale(1.07);box-shadow:0 10px 24px #000a}
+.tlc.p{outline:2px solid var(--pa,#c9d2dd);box-shadow:0 0 16px color-mix(in srgb,var(--pb,#8fc9ff) 55%,transparent)}
+</style>
+<script>
+(function(){
+let tl=null;
+function linha(){
+ if(tl){tl.fecha();return}
+ const fin=games.filter(g=>!g.dlcOf&&(g.status==="Zerado"||g.status==="Platinado")&&g.year),anos=[...new Set(fin.map(g=>+g.year))].sort((a,b)=>b-a);
+ if(!anos.length){note("Preencha o ano dos jogos zerados pra ver a linha do tempo.");return}
+ let mdAb=false;const cap=()=>{mdAb=!!document.getElementById("md")},tecla=e=>{if(!mdAb&&e.key==="Escape")fecha()};
+ const corpo=h("div",{class:"tlw"},h("button",{class:"btn g tlx",onclick:()=>fecha()},"✕ Fechar"),h("h2",{style:"margin:0 0 4px"},"🕰 Linha do tempo"),h("div",{class:"note"},fin.length+" jogos zerados em "+anos.length+" ano"+(anos.length>1?"s":"")+" · clique numa capa pra abrir"),
+  ...anos.map(a=>{const L=fin.filter(g=>+g.year===a).sort((x,y)=>(y.status==="Platinado")-(x.status==="Platinado")||(y.hours||0)-(x.hours||0)),hr=Math.round(games.filter(g=>+g.year===a).reduce((t,g)=>t+(+g.hours||0),0)),pl=L.filter(g=>g.status==="Platinado").length;
+   return h("div",{class:"tly"},h("div",{class:"tlh"},h("b",{},a),h("span",{},L.length+" zerado"+(L.length>1?"s":"")+(pl?" · 🏆 "+pl+" platina"+(pl>1?"s":""):"")+(hr?" · ⏱ "+hr+" h":""))),
+    h("div",{class:"tls"},...L.map(g=>h("div",{class:"tlc"+(g.status==="Platinado"?" p":""),title:g.name+(g.hours?" — "+g.hours+" h":""),onclick:()=>info(g)},g.cover?h("img",{src:crop(g.cover,200,267),alt:"",loading:"lazy",onerror:e=>e.target.replaceWith(document.createTextNode(g.name))}):g.name))))}));
+ const root=h("div",{id:"tlo",onclick:e=>{if(e.target===root)fecha()}},corpo);document.body.append(root);
+ document.addEventListener("keydown",cap,true);document.addEventListener("keydown",tecla);
+ function fecha(){document.removeEventListener("keydown",cap,true);document.removeEventListener("keydown",tecla);root.remove();tl=null}
+ tl={fecha}}
+const rb=document.querySelector(".rbts"),bt=h("button",{class:"btn g",onclick:linha},"🕰 Linha do tempo");rb?rb.append(bt):$("cnt").before(bt);
+document.addEventListener("keydown",e=>{const t=e.target;if(t.matches&&t.matches("input,textarea,select")||e.ctrlKey||e.metaKey||e.altKey)return;if(e.key==="t"&&!tl&&!document.getElementById("o2")&&!document.getElementById("md")&&!document.getElementById("cf"))linha()});
+/* nota e ano editáveis no cartão do jogo */
+const _p=pintaInfo;pintaInfo=function(g,box,st){_p(g,box,st);if(RO)return;try{[["nota","rating",{min:0,max:10,step:"0.5"},"/10"],["terminei","year",{min:2000,max:2100,step:"1"},""]].forEach(([lab,k,at,suf])=>{const d=[...box.querySelectorAll(".mst>div")].find(x=>x.querySelector("small")&&x.querySelector("small").textContent.toLowerCase().startsWith(lab)),bb=d&&d.querySelector("b");
+ if(bb){bb.replaceChildren(h("input",{class:"hh",type:"number",...at,value:g[k]??"",placeholder:"—",title:"Editar",oninput:e=>{g[k]=e.target.value===""?null:+e.target.value;save()},onchange:()=>{stats();table()}}),document.createTextNode(suf?" "+suf:""));bb.style.cssText="display:flex;align-items:baseline;gap:4px"}})}catch(e){}};
+})();
+</script>
+
 </body></html>
