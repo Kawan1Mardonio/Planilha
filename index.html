@@ -1140,4 +1140,27 @@ const rb=document.querySelector(".rbts"),bt=h("button",{class:"btn g",onclick:re
 })();
 </script>
 
+<style>
+.selst{appearance:auto;cursor:pointer;font:inherit;font-size:12px;padding:3px 6px;color:inherit}
+.selst option{background:var(--bg2);color:var(--tx)}
+</style>
+<script>
+(function(){
+if(RO)return;
+const STS=Object.keys(ST);
+/* seletor de status no cartão do jogo */
+const _p=pintaInfo;
+pintaInfo=function(g,box,st){_p(g,box,st);try{const ch=box.querySelector(".chips .chip.on");
+ if(ch&&!ch.dataset.sel){const sel=h("select",{class:ch.className+" selst",title:"Mudar o status do jogo",style:ch.getAttribute("style")||"",
+  onchange:e=>{const v=e.target.value;g.status=v;if((v==="Zerado"||v==="Platinado")&&!g.year)g.year=new Date().getFullYear();if(v==="Zerado"||v==="Platinado")confete(v==="Platinado");save();stats();table();pintaInfo(g,box,st)}},
+  ...STS.map(s=>h("option",{value:s,...(s===g.status?{selected:""}:{})},(s==="Platinado"?"🏆 ":"")+s)));sel.dataset.sel="1";ch.replaceWith(sel)}}catch(e){}};
+/* botão 🏆 nos blocos (jogos zerados e platinados) */
+const _t=table;
+table=function(){const r=_t.apply(this,arguments);try{document.querySelectorAll(".gc").forEach(c=>{const g=games.find(x=>x.id===c.dataset.gid),ov=c.querySelector(".ov");
+ if(!g||!ov||ov.querySelector(".pltg")||(g.status!=="Zerado"&&g.status!=="Platinado"))return;const pl=g.status==="Platinado";
+ ov.prepend(h("button",{class:"pltg",title:pl?"Tirar a platina (volta pra Zerado)":"Marcar como PLATINADO",onclick:e=>{e.stopPropagation();g.status=pl?"Zerado":"Platinado";if(!pl)confete(true);save();stats();table()}},pl?"↩":"🏆"))})}catch(e){}return r};
+table();
+})();
+</script>
+
 </body></html>
