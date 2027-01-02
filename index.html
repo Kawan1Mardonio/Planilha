@@ -1163,4 +1163,60 @@ table();
 })();
 </script>
 
+<style>
+.xp{margin-top:8px;max-width:340px;font-size:12px;color:var(--p3);cursor:pointer}.xp b{color:#fff}
+.xp .xb{height:6px;background:#0008;border:1px solid var(--line);margin-top:3px}.xp .xb i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--p1),var(--acc));transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+#md .mcv{transition:transform .15s ease-out;will-change:transform}
+.sw button.on2{border-color:#fff}
+</style>
+<script>
+(function(){
+const R=document.documentElement,clk=t=>{const b=[...document.querySelectorAll("button,summary")].find(x=>x.textContent.includes(t));b&&b.click();return b};
+/* ===== sons (sintetizados, sem arquivos) ===== */
+let AC=null;const somOn=()=>{try{return localStorage.getItem("som")==="1"}catch(e){return false}};
+function tom(f,t0,d,tp,v){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+t0;o.type=tp||"sine";o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v||.12,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.05)}catch(e){}}
+const moeda=()=>{tom(988,0,.08,"square",.06);tom(1319,.08,.3,"square",.06)};
+const fanfarra=()=>{[523,659,784,1047,1319].forEach((f,i)=>tom(f,i*.11,.38,"triangle",.14));tom(1568,.62,.9,"sine",.1)};
+const _cf=confete;confete=function(ouro){_cf(ouro);if(somOn())(ouro?fanfarra:moeda)()};
+const bs=h("button",{class:"fx",title:"Sons (moeda ao zerar, fanfarra ao platinar)",onclick:()=>{const on=!somOn();try{localStorage.setItem("som",on?"1":"0")}catch(e){}bs.textContent=on?"🔊":"🔇";if(on)moeda()}},somOn()?"🔊":"🔇");
+const sw=$("sw");sw&&sw.append(bs);
+/* ===== nível e XP ===== */
+const NOMES=[[1,"Novato"],[5,"Aventureiro"],[10,"Veterano"],[15,"Mestre"],[20,"Lenda"],[30,"Imortal"]];
+const xpTotal=()=>{const b=games.filter(g=>!g.dlcOf),z=b.filter(g=>g.status==="Zerado"||g.status==="Platinado").length,p=b.filter(g=>g.status==="Platinado").length,hr=games.reduce((a,g)=>a+(+g.hours||0),0);return z*100+p*150+Math.round(hr*2)};
+const nivelDe=x=>Math.floor(Math.sqrt(x/60))+1,baseDe=n=>(n-1)*(n-1)*60;
+const xel=h("div",{class:"xp",title:"XP: 100 por jogo zerado, +150 por platina, +2 por hora jogada. Clique pra ver as conquistas.",onclick:()=>clk("Conquistas")});$("tag").after(xel);
+function xpUi(){const x=xpTotal(),n=nivelDe(x),a=baseDe(n),b=baseDe(n+1),t=[...NOMES].reverse().find(k=>n>=k[0])[1],i=h("i");
+ xel.replaceChildren(h("span",{},"⭐ Nível ",h("b",{},n)," · "+t+" · "+x.toLocaleString("pt-BR")+" XP · faltam "+(b-x)+" pro nível "+(n+1)),h("div",{class:"xb"},i));requestAnimationFrame(()=>requestAnimationFrame(()=>i.style.width=Math.round((x-a)/(b-a)*100)+"%"));
+ if(!RO){let o=null;try{o=localStorage.getItem("nivel_v1")}catch(e){}if(o===null||isNaN(+o)){try{localStorage.setItem("nivel_v1",n)}catch(e){}}else if(n>+o){try{localStorage.setItem("nivel_v1",n)}catch(e){}note("⭐ Você subiu pro nível "+n+" ("+t+")!");confete(true)}else if(n<+o){try{localStorage.setItem("nivel_v1",n)}catch(e){}}}}
+const _st=stats;stats=function(){const r=_st.apply(this,arguments);try{xpUi()}catch(e){}return r};
+/* ===== cartão do jogo: inclinação 3D e figurinha colecionável ===== */
+async function figurinha(g){const W=900,H=1260,cv=document.createElement("canvas");cv.width=W;cv.height=H;const x=cv.getContext("2d"),cs=getComputedStyle(R),V=n=>cs.getPropertyValue(n).trim(),F="Outfit,Arial,sans-serif",pl=g.status==="Platinado";
+ const raro=pl?["LENDÁRIA","#ffd54a"]:(+g.rating>=9?["ÉPICA","#c084fc"]:(g.status==="Zerado"?["RARA","#60a5fa"]:["COMUM","#9ca3af"]));
+ const cor=g.cor||V("--p1")||"#8b5cf6",g1=x.createLinearGradient(0,0,W,H);g1.addColorStop(0,cor);g1.addColorStop(.55,V("--bg")||"#0c0f1a");g1.addColorStop(1,V("--bg")||"#0c0f1a");x.fillStyle=g1;x.fillRect(0,0,W,H);
+ const fm=x.createLinearGradient(0,0,W,H);if(pl){[V("--pa")||"#c9d2dd","#ffffff",V("--pb")||"#8fc9ff","#ffffff",V("--pa")||"#c9d2dd"].forEach((c,i)=>fm.addColorStop(i/4,c))}else{fm.addColorStop(0,raro[1]);fm.addColorStop(1,cor)}
+ x.strokeStyle=fm;x.lineWidth=26;x.strokeRect(13,13,W-26,H-26);
+ const px=60,py=70,pw=W-120,ph=700;x.save();x.beginPath();x.rect(px,py,pw,ph);x.clip();x.fillStyle="#0006";x.fillRect(px,py,pw,ph);
+ await new Promise(res=>{if(!g.cover)return res();const im=new Image();im.crossOrigin="anonymous";const t=setTimeout(res,5000);im.onload=()=>{clearTimeout(t);const r=Math.max(pw/im.width,ph/im.height),w=im.width*r,hh=im.height*r;x.drawImage(im,px+(pw-w)/2,py+(ph-hh)/2,w,hh);res()};im.onerror=()=>{clearTimeout(t);res()};im.src=crop(g.cover,600,800)});x.restore();
+ x.strokeStyle="#fff8";x.lineWidth=4;x.strokeRect(px,py,pw,ph);
+ x.fillStyle=raro[1];x.fillRect(px,py+ph-6,pw,6);x.fillStyle="#000b";x.fillRect(px+20,py+20,260,56);x.fillStyle=raro[1];x.font="800 30px "+F;x.fillText((pl?"🏆 ":"")+raro[0],px+34,py+60);
+ x.fillStyle="#fff";x.font="800 62px "+F;let nm=g.name;while(x.measureText(nm).width>W-120&&nm.length>6){nm=nm.slice(0,-2)}if(nm!==g.name)nm+="…";x.fillText(nm,60,880);
+ x.fillStyle="#ffffffcc";x.font="500 32px "+F;x.fillText([g.franchise,(g.genres||[]).slice(0,2).join(" / ")].filter(Boolean).join(" · ")||" ",60,930);
+ const st=[["HORAS",g.hours?g.hours+" h":"—"],["NOTA",g.rating!=null&&g.rating!==""?g.rating+"/10":"—"],["ANO",g.year||"—"]];st.forEach(([l,v],k)=>{const bx=60+k*(pw/3+0),bw=pw/3-14;x.fillStyle="#0008";x.fillRect(bx,980,bw,150);x.strokeStyle="#fff3";x.strokeRect(bx,980,bw,150);x.fillStyle="#fffa";x.font="600 26px "+F;x.fillText(l,bx+20,1025);x.fillStyle="#fff";x.font="800 58px "+F;x.fillText(String(v),bx+20,1096)});
+ x.fillStyle="#fff";x.font="700 32px "+F;x.fillText(g.status+((g.platforms||[]).length?" · "+g.platforms.join(", "):""),60,1190);x.fillStyle="#fff7";x.font="500 26px "+F;x.fillText("Meus Jogos",W-250,1190);
+ cv.toBlob(b=>{if(!b){note("Não consegui gerar a figurinha.");return}const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="figurinha-"+g.name.replace(/[^\w]+/g,"-")+".png";a.click()},"image/png")}
+const _p=pintaInfo;pintaInfo=function(g,box,st){_p(g,box,st);try{
+ if(!box.dataset.t){box.dataset.t="1";box.addEventListener("mousemove",e=>{if(fxOff())return;const c=box.querySelector(".mcv");if(!c)return;const r=c.getBoundingClientRect(),px=(e.clientX-r.left)/r.width-.5,py=(e.clientY-r.top)/r.height-.5;c.style.transform="perspective(700px) rotateY("+(px*14)+"deg) rotateX("+(-py*12)+"deg)"});box.addEventListener("mouseleave",()=>{const c=box.querySelector(".mcv");c&&(c.style.transform="")})}
+ const row=box.querySelector(".row");if(row&&!row.querySelector(".fig"))row.append(h("button",{class:"btn g fig",title:"Gera uma imagem de figurinha colecionável deste jogo",onclick:()=>figurinha(g)},"🃏 Figurinha"))}catch(e){}};
+/* ===== modo cinema (manual e quando o site fica parado) ===== */
+let it=null,ab=false;const ocupado=()=>document.getElementById("o2")||document.getElementById("md")||document.getElementById("cf")||document.getElementById("tlo")||document.getElementById("pal")||document.getElementById("rcw");
+function cinema(manual){if(!manual&&(ocupado()||R.dataset.leve||R.dataset.fx==="off"||(document.activeElement&&document.activeElement.matches&&document.activeElement.matches("input,textarea,select")))){reset();return}
+ if(document.getElementById("cf"))return;if(manual)try{R.requestFullscreen&&R.requestFullscreen()}catch(e){}
+ clk("Vitrine");setTimeout(()=>{clk("Passeio");ab=!manual},450)}
+function reset(){if(ab){ab=false;document.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape",bubbles:true}));return}clearTimeout(it);it=setTimeout(()=>cinema(false),window.__idleMs||300000)}
+["mousemove","keydown","pointerdown","wheel","touchstart"].forEach(ev=>addEventListener(ev,reset,{passive:true}));reset();
+const rb=document.querySelector(".rbts");rb&&rb.append(h("button",{class:"btn g",title:"Tela cheia com a Vitrine passando sozinha. Também liga sozinho se o site ficar parado por 5 minutos.",onclick:()=>cinema(true)},"🎬 Cinema"));
+stats();
+})();
+</script>
+
 </body></html>
